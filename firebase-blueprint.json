@@ -1,0 +1,299 @@
+{
+  "entities": {
+    "ShopWorkspace": {
+      "title": "ShopWorkspace",
+      "description": "Private shop accounting workspace owned by a shopkeeper Google account with optional alternate recovery Gmail.",
+      "type": "object",
+      "properties": {
+        "shopId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerEmail": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "recoveryEmail": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "shopName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "gasUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "shopId",
+        "ownerUid",
+        "ownerEmail",
+        "recoveryEmail",
+        "shopName",
+        "gasUrl",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudCustomer": {
+      "title": "CloudCustomer",
+      "description": "Customer record belonging to a ShopWorkspace.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "addressNote": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "currentBalance": {
+          "type": "number"
+        },
+        "createdAtStr": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "updatedAtStr": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "updatedAtMs": {
+          "type": "number"
+        },
+        "deleted": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "phone",
+        "addressNote",
+        "currentBalance",
+        "createdAtStr",
+        "updatedAtStr",
+        "updatedAtMs",
+        "deleted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudTransaction": {
+      "title": "CloudTransaction",
+      "description": "7-column shop ledger transaction entry inside a ShopWorkspace.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "dateTime": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAtMs": {
+          "type": "number"
+        },
+        "productDetails": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "previousBalance": {
+          "type": "number"
+        },
+        "expenseAmount": {
+          "type": "number"
+        },
+        "expenseTime": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "depositAmount": {
+          "type": "number"
+        },
+        "depositTime": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "totalBalance": {
+          "type": "number"
+        },
+        "totalTime": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "comment": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "signatureBase64": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "signatureDriveLink": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "updatedAtStr": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "updatedAtMs": {
+          "type": "number"
+        },
+        "deleted": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "customerId",
+        "customerName",
+        "dateTime",
+        "createdAtMs",
+        "productDetails",
+        "previousBalance",
+        "expenseAmount",
+        "expenseTime",
+        "depositAmount",
+        "depositTime",
+        "totalBalance",
+        "totalTime",
+        "comment",
+        "signatureBase64",
+        "signatureDriveLink",
+        "updatedAtStr",
+        "updatedAtMs",
+        "deleted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudProduct": {
+      "title": "CloudProduct",
+      "description": "Shop product catalog item inside a ShopWorkspace.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "defaultPrice": {
+          "type": "number"
+        },
+        "updatedAtStr": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "updatedAtMs": {
+          "type": "number"
+        },
+        "deleted": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "defaultPrice",
+        "updatedAtStr",
+        "updatedAtMs",
+        "deleted",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/shops/{shopId}": {
+      "schema": {
+        "$ref": "#/entities/ShopWorkspace"
+      },
+      "description": "Primary shopkeeper workspace document linking ownerUid/ownerEmail and optional recoveryEmail."
+    },
+    "/shops/{shopId}/customers/{customerId}": {
+      "schema": {
+        "$ref": "#/entities/CloudCustomer"
+      },
+      "description": "Customers belonging to the shopkeeper workspace."
+    },
+    "/shops/{shopId}/transactions/{transactionId}": {
+      "schema": {
+        "$ref": "#/entities/CloudTransaction"
+      },
+      "description": "Ledger transactions belonging to the shopkeeper workspace."
+    },
+    "/shops/{shopId}/products/{productId}": {
+      "schema": {
+        "$ref": "#/entities/CloudProduct"
+      },
+      "description": "Saved products and default rates belonging to the shopkeeper workspace."
+    }
+  }
+}

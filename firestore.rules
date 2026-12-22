@@ -1,0 +1,306 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Identity & Validation Primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string &&
+        id.size() >= 1 &&
+        id.size() <= 128 &&
+        id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email is string &&
+        request.auth.token.email.size() >= 3 &&
+        request.auth.token.email.size() <= 254;
+    }
+
+    function authEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    function isPrimaryOwner(shopData) {
+      return shopData.ownerUid == request.auth.uid ||
+        (shopData.ownerEmail is string &&
+         shopData.ownerEmail.size() > 0 &&
+         authEmail() == shopData.ownerEmail);
+    }
+
+    function isRecoveryMember(shopData) {
+      return shopData.recoveryEmail is string &&
+        shopData.recoveryEmail.size() > 0 &&
+        authEmail() == shopData.recoveryEmail;
+    }
+
+    function isShopOwnerOrRecovery(shopData) {
+      return isPrimaryOwner(shopData) || isRecoveryMember(shopData);
+    }
+
+    // Master Gate: Single bound parent lookup for subcollections
+    function isShopMember(shopId) {
+      return isVerifiedUser() &&
+        exists(/databases/$(database)/documents/shops/$(shopId)) &&
+        isShopOwnerOrRecovery(get(/databases/$(database)/documents/shops/$(shopId)).data);
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidShop(data) {
+      return data.keys().hasAll([
+          'shopId', 'ownerUid', 'ownerEmail', 'recoveryEmail',
+          'shopName', 'gasUrl', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'shopId', 'ownerUid', 'ownerEmail', 'recoveryEmail',
+          'shopName', 'gasUrl', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.shopId) &&
+        isValidId(data.ownerUid) &&
+        data.ownerEmail is string && data.ownerEmail.size() >= 3 && data.ownerEmail.size() <= 254 &&
+        data.recoveryEmail is string && data.recoveryEmail.size() <= 254 &&
+        data.shopName is string && data.shopName.size() <= 120 &&
+        data.gasUrl is string && data.gasUrl.size() <= 500 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCustomer(data, docId) {
+      return data.keys().hasAll([
+          'id', 'name', 'phone', 'addressNote', 'currentBalance',
+          'createdAtStr', 'updatedAtStr', 'updatedAtMs', 'deleted',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'name', 'phone', 'addressNote', 'currentBalance',
+          'createdAtStr', 'updatedAtStr', 'updatedAtMs', 'deleted',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.id == docId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 160 &&
+        data.phone is string && data.phone.size() <= 40 &&
+        data.addressNote is string && data.addressNote.size() <= 300 &&
+        (data.currentBalance is int || data.currentBalance is float) &&
+        data.createdAtStr is string && data.createdAtStr.size() <= 64 &&
+        data.updatedAtStr is string && data.updatedAtStr.size() <= 64 &&
+        (data.updatedAtMs is int || data.updatedAtMs is float) &&
+        data.deleted is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTransaction(data, docId) {
+      return data.keys().hasAll([
+          'id', 'customerId', 'customerName', 'dateTime', 'createdAtMs',
+          'productDetails', 'previousBalance', 'expenseAmount', 'expenseTime',
+          'depositAmount', 'depositTime', 'totalBalance', 'totalTime',
+          'comment', 'signatureBase64', 'signatureDriveLink',
+          'updatedAtStr', 'updatedAtMs', 'deleted', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'customerId', 'customerName', 'dateTime', 'createdAtMs',
+          'productDetails', 'previousBalance', 'expenseAmount', 'expenseTime',
+          'depositAmount', 'depositTime', 'totalBalance', 'totalTime',
+          'comment', 'signatureBase64', 'signatureDriveLink',
+          'updatedAtStr', 'updatedAtMs', 'deleted', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.id == docId &&
+        isValidId(data.customerId) &&
+        data.customerName is string && data.customerName.size() <= 160 &&
+        data.dateTime is string && data.dateTime.size() <= 64 &&
+        (data.createdAtMs is int || data.createdAtMs is float) &&
+        data.productDetails is string && data.productDetails.size() <= 4000 &&
+        (data.previousBalance is int || data.previousBalance is float) &&
+        (data.expenseAmount is int || data.expenseAmount is float) &&
+        data.expenseTime is string && data.expenseTime.size() <= 32 &&
+        (data.depositAmount is int || data.depositAmount is float) &&
+        data.depositTime is string && data.depositTime.size() <= 32 &&
+        (data.totalBalance is int || data.totalBalance is float) &&
+        data.totalTime is string && data.totalTime.size() <= 32 &&
+        data.comment is string && data.comment.size() <= 1000 &&
+        data.signatureBase64 is string && data.signatureBase64.size() <= 200000 &&
+        data.signatureDriveLink is string && data.signatureDriveLink.size() <= 500 &&
+        data.updatedAtStr is string && data.updatedAtStr.size() <= 64 &&
+        (data.updatedAtMs is int || data.updatedAtMs is float) &&
+        data.deleted is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProduct(data, docId) {
+      return data.keys().hasAll([
+          'id', 'name', 'defaultPrice', 'updatedAtStr',
+          'updatedAtMs', 'deleted', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'name', 'defaultPrice', 'updatedAtStr',
+          'updatedAtMs', 'deleted', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.id == docId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 160 &&
+        (data.defaultPrice is int || data.defaultPrice is float) &&
+        data.updatedAtStr is string && data.updatedAtStr.size() <= 64 &&
+        (data.updatedAtMs is int || data.updatedAtMs is float) &&
+        data.deleted is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // 4. Shop Workspace Rules
+    match /shops/{shopId} {
+      allow get: if isVerifiedUser() &&
+        isValidId(shopId) &&
+        (
+          (resource == null && shopId == request.auth.uid) ||
+          (resource != null && isShopOwnerOrRecovery(existing()))
+        );
+
+      allow list: if isVerifiedUser() &&
+        isShopOwnerOrRecovery(existing());
+
+      allow create: if isVerifiedUser() &&
+        isValidId(shopId) &&
+        shopId == request.auth.uid &&
+        isValidShop(incoming()) &&
+        incoming().shopId == shopId &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().ownerEmail == authEmail() &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(shopId) &&
+        isShopOwnerOrRecovery(existing()) &&
+        isValidShop(incoming()) &&
+        incoming().shopId == existing().shopId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            incoming().ownerUid == existing().ownerUid &&
+            incoming().ownerEmail == existing().ownerEmail &&
+            (
+              (isPrimaryOwner(existing()) &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['recoveryEmail', 'shopName', 'gasUrl', 'updatedAt'])) ||
+              (isRecoveryMember(existing()) &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['shopName', 'gasUrl', 'updatedAt']))
+            )
+          ) ||
+          (
+            isRecoveryMember(existing()) &&
+            incoming().ownerUid == request.auth.uid &&
+            incoming().ownerEmail == authEmail() &&
+            incoming().recoveryEmail == '' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['ownerUid', 'ownerEmail', 'recoveryEmail', 'updatedAt'])
+          )
+        );
+
+      allow delete: if false;
+
+      // 5. Subcollection: Customers
+      match /customers/{customerId} {
+        allow get: if isValidId(shopId) && isValidId(customerId) && isShopMember(shopId);
+        allow list: if isValidId(shopId) && isShopMember(shopId);
+
+        allow create: if isValidId(shopId) &&
+          isValidId(customerId) &&
+          isShopMember(shopId) &&
+          isValidCustomer(incoming(), customerId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+
+        allow update: if isValidId(shopId) &&
+          isValidId(customerId) &&
+          isShopMember(shopId) &&
+          isValidCustomer(incoming(), customerId) &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'phone', 'addressNote', 'currentBalance',
+            'updatedAtStr', 'updatedAtMs', 'deleted', 'updatedAt'
+          ]);
+
+        allow delete: if isValidId(shopId) && isValidId(customerId) && isShopMember(shopId);
+      }
+
+      // 6. Subcollection: Transactions
+      match /transactions/{transactionId} {
+        allow get: if isValidId(shopId) && isValidId(transactionId) && isShopMember(shopId);
+        allow list: if isValidId(shopId) && isShopMember(shopId);
+
+        allow create: if isValidId(shopId) &&
+          isValidId(transactionId) &&
+          isShopMember(shopId) &&
+          isValidTransaction(incoming(), transactionId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+
+        allow update: if isValidId(shopId) &&
+          isValidId(transactionId) &&
+          isShopMember(shopId) &&
+          isValidTransaction(incoming(), transactionId) &&
+          incoming().id == existing().id &&
+          incoming().customerId == existing().customerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'customerName', 'dateTime', 'createdAtMs', 'productDetails',
+            'previousBalance', 'expenseAmount', 'expenseTime',
+            'depositAmount', 'depositTime', 'totalBalance', 'totalTime',
+            'comment', 'signatureBase64', 'signatureDriveLink',
+            'updatedAtStr', 'updatedAtMs', 'deleted', 'updatedAt'
+          ]);
+
+        allow delete: if isValidId(shopId) && isValidId(transactionId) && isShopMember(shopId);
+      }
+
+      // 7. Subcollection: Products
+      match /products/{productId} {
+        allow get: if isValidId(shopId) && isValidId(productId) && isShopMember(shopId);
+        allow list: if isValidId(shopId) && isShopMember(shopId);
+
+        allow create: if isValidId(shopId) &&
+          isValidId(productId) &&
+          isShopMember(shopId) &&
+          isValidProduct(incoming(), productId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+
+        allow update: if isValidId(shopId) &&
+          isValidId(productId) &&
+          isShopMember(shopId) &&
+          isValidProduct(incoming(), productId) &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'defaultPrice', 'updatedAtStr', 'updatedAtMs', 'deleted', 'updatedAt'
+          ]);
+
+        allow delete: if isValidId(shopId) && isValidId(productId) && isShopMember(shopId);
+      }
+    }
+  }
+}

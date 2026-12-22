@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#0f172a"/>
+  <!-- Ledger Book -->
+  <rect x="120" y="108" width="236" height="296" rx="20" fill="#ffffff"/>
+  <rect x="120" y="108" width="38" height="296" rx="12" fill="#e2e8f0"/>
+  <line x1="158" y1="108" x2="158" y2="404" stroke="#cbd5e1" stroke-width="6"/>
+  <!-- Ruled ledger lines -->
+  <line x1="186" y1="176" x2="324" y2="176" stroke="#94a3b8" stroke-width="10" stroke-linecap="round"/>
+  <line x1="186" y1="224" x2="324" y2="224" stroke="#cbd5e1" stroke-width="10" stroke-linecap="round"/>
+  <line x1="186" y1="272" x2="296" y2="272" stroke="#cbd5e1" stroke-width="10" stroke-linecap="round"/>
+  <line x1="186" y1="320" x2="272" y2="320" stroke="#cbd5e1" stroke-width="10" stroke-linecap="round"/>
+  <!-- Vertical grid line -->
+  <line x1="270" y1="156" x2="270" y2="348" stroke="#e2e8f0" stroke-width="5"/>
+  <!-- Pen -->
+  <g transform="translate(324 276) rotate(32)">
+    <rect x="-18" y="-128" width="36" height="178" rx="10" fill="#0f766e" stroke="#ffffff" stroke-width="10"/>
+    <path d="M-18 50 L0 100 L18 50 Z" fill="#fef3c7" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M-6 84 L0 100 L6 84 Z" fill="#0f172a"/>
+  </g>
+</svg>

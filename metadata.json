@@ -1,0 +1,8 @@
+{
+  "name": "দোকানের ডিজিটাল হিসাব খাতা (ShopLedger Pro)",
+  "description": "Ultra-fast, mobile-friendly Bengali Shop Accounting Ledger for 5000+ customers with IndexedDB, Google Sheets sync, voice typing, signature pad, and PIN security.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
